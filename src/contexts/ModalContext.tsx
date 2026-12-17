@@ -10,6 +10,10 @@ interface ModalContextType {
 
 const ModalContext = createContext<ModalContextType | undefined>(undefined);
 
+// Hero'daki pill bayrağının aynası: kampanya kapalıyken modal devtools
+// üzerinden zorla açılamaz. (NEXT_PUBLIC_ değişkeni build-time'da gömülür.)
+const APPLY_ENABLED = process.env.NEXT_PUBLIC_HERO_APPLY_ENABLED === 'true';
+
 function lockBody() {
   const scrollY = window.scrollY;
   document.body.style.position = 'fixed';
@@ -66,6 +70,10 @@ export function ModalProvider({ children }: { children: React.ReactNode }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleOpen = useCallback((open: boolean) => {
+    // Kampanya kapalıysa açmak yok sayılır; kapatma (false) her zaman çalışır
+    // böylece state her temizlenebilir.
+    if (open && !APPLY_ENABLED) return;
+
     setIsModalOpen(open);
     
     if (open) {

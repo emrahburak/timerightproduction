@@ -25,6 +25,22 @@ interface HeroProps {
 const activeCourses = courses.filter(c => c.isActive);
 const defaultCourse = activeCourses.length > 0 ? activeCourses[0] : courses[0];
 
+/**
+ * Hero'daki "Yeni Dönem Kayıtları Başladı" butonu (pill) bayrağı.
+ * Derleme (build-time) zamanında belirlenir; NEXT_PUBLIC_ değişkeni olduğu için
+ * yalnızca build sırasında gömülür.
+ *
+ * false (varsayılan — env yoksa veya başka bir değerse): pill DOM'da HİÇ
+ * render edilmez — SSR HTML'de yok, DOM'da yok, istemci paketinin
+ * çalıştırılabilir render yolunda da yok. CSS ile gizleme (display:none /
+ * opacity / pointer-events) kullanılmaz.
+ *
+ * Yeniden etkinleştirme: ortam değişkeninde NEXT_PUBLIC_HERO_APPLY_ENABLED=true
+ * ayarlayın ve YENİDEN BUILD EDİN. Runtime'da yalnızca env değiştirmek hiçbir
+ * işe yaramaz; istemci tarafında / devtools üzerinden açılamaz.
+ */
+const APPLY_ENABLED = process.env.NEXT_PUBLIC_HERO_APPLY_ENABLED === 'true';
+
 function ContentBlock({ title }: { title: string }) {
   return (
     <div className="flex items-center flex-shrink-0">
@@ -114,12 +130,13 @@ export default function Hero({ title, description, applyButton, courseMessages, 
         <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/50 to-transparent z-[5]" />
 
         {/* Hero Pill / Badge for Course Announcement */}
-        {activeCourses.length > 0 && (
+        {APPLY_ENABLED && activeCourses.length > 0 && (
           <div className="absolute top-[20%] md:top-[25%] left-0 right-0 flex justify-center z-30 px-4">
-            <div 
+            <div
               ref={pillRef}
+              role="button"
               onClick={() => setIsModalOpen(true)}
-              className="group cursor-pointer flex items-center gap-3 bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md px-5 py-2.5 rounded-full transition-all duration-300"
+              className="group flex items-center gap-3 bg-white/10 border border-white/20 backdrop-blur-md px-5 py-2.5 rounded-full transition-all duration-300 cursor-pointer hover:bg-white/20"
             >
               <span className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-500/20 text-blue-400 text-xs animate-pulse">
                 🚀
@@ -129,7 +146,7 @@ export default function Hero({ title, description, applyButton, courseMessages, 
                   ? applyButton
                   : (courseMessages[activeCourses[0].id]?.pillLabel || applyButton)}
               </span>
-              <ArrowRight size={16} className="text-white/60 group-hover:text-white group-hover:translate-x-1 transition-all" />
+              <ArrowRight size={16} className="text-white/60 transition-all group-hover:text-white group-hover:translate-x-1" />
             </div>
           </div>
         )}
